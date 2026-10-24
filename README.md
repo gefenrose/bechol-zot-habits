@@ -26,3 +26,7 @@ Safari והיישום במסך הבית עשויים להשתמש באחסון �
 ## השראה
 
 כלי עצמאי ללא שיוך רשמי ל־James Clear או ל־Atomic Habits. השיטה משלבת את עקרונות הרמז, המשיכה, הקלות והסיפוק עם תרגול של התחלה גם ללא מוטיבציה. מקורות: https://jamesclear.com/how-to-stop-procrastinating , https://jamesclear.com/habit-stacking , https://jamesclear.com/three-steps-habit-change .
+
+## אייקונים
+
+כל האייקונים בממשק הם glyphs רשמיים מתוך Lucide Static 1.61.0, ברישיון ISC המצורף ב־dist/licenses/lucide.txt. אייקון היישום מבוסס על Sprout מאותה ספרייה, ונוצר כ־PNG אטום בגדלים 180, 192 ו־512. קיים גם אייקון maskable עם שוליים בטוחים. קובץ Apple נמצא גם בשורש האתר, והמניפסט נטען עם use-credentials כדי לתמוך באתר פרטי. האתר מחייב כניסה גם למשאבים; יש להתקין מתוך היישום לאחר הכניסה, ולא ממסך הכניסה.
