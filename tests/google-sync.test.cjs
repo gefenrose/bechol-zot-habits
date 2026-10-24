@@ -17,8 +17,8 @@ function setup(){
  function device(initialMeta=null){let state={version:1,habits:[{id:'read',title:'read',created:'2026-10-24',archived:false}],logs:{}},callback;
   const store=new Map(initialMeta?[['bechol-zot-google-sync-v1',JSON.stringify(initialMeta)]]:[]),listeners={};const scope={console,crypto,fetch,Response,URLSearchParams,AbortSignal,confirm:()=>true,navigator:{onLine:true},setTimeout:()=>1,clearTimeout:()=>{},setInterval:()=>1,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},addEventListener:(e,f)=>listeners[e]=f,document:{hidden:false,addEventListener:()=>{}},google:{accounts:{oauth2:{hasGrantedAllScopes:()=>true,initTokenClient:cfg=>{callback=cfg.callback;return{requestAccessToken:()=>{}};}}}}};
   vm.createContext(scope);for(const file of ['sync-core.js','google-sync.js'])vm.runInContext(fs.readFileSync('dist/'+file,'utf8'),scope);
-  const validate=s=>clone(s);const api=scope.createBecholGoogleSync({clientId:'test.apps.googleusercontent.com',getState:()=>state,validate,isSeed:()=>true,onRemote:s=>state=clone(s)});
-  const d={api,get:()=>clone(state),set:s=>{state=clone(s);api.capture(state);},login:()=>callback({access_token:'test-only-token',expires_in:3600}),status:()=>api.status(),scope};contexts.push(d);return d;
+  const validate=s=>clone(s);let publishedHTML="",api;api=scope.createBecholGoogleSync({clientId:'test.apps.googleusercontent.com',getState:()=>state,validate,isSeed:()=>true,onRemote:s=>state=clone(s),onStatus:status=>{if(api&&status.phase==='connected')publishedHTML=api.panelHTML(String);}});
+  const d={api,get:()=>clone(state),set:s=>{state=clone(s);api.capture(state);},login:()=>callback({access_token:'test-only-token',expires_in:3600}),status:()=>api.status(),published:()=>publishedHTML,scope};contexts.push(d);return d;
  }
  return {device,files,setOnline:online=>{allow=online;for(const c of contexts)c.scope.navigator.onLine=online;}};
 }
@@ -42,4 +42,10 @@ test('corrupt sync metadata never clears the device habit data',()=>{
  const f=setup();const seed={version:1,habits:[{id:'read',title:'read',created:'2026-10-24',archived:false}],logs:{}};
  const phone=f.device({device:'a',lastState:JSON.stringify(seed),doc:{schema:2,habits:{},logs:{}}});
  assert.equal(phone.get().habits.length,1);
+});
+
+test('the manual sync button is enabled when the successful result is published',async()=>{
+ const f=setup(),phone=f.device();await phone.login();
+ assert.ok(phone.published().includes('>סנכרון עכשיו</button>'));
+ assert.ok(!phone.published().includes('data-action="sync-now" disabled'));
 });
