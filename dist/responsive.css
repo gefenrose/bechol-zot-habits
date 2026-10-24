@@ -1,0 +1,144 @@
+/* One set of data and controls, adapted to the available space and input. */
+.app-sidebar,.daily-overview{display:contents}
+.settings-label,.sidebar-note,.desktop-week-card{display:none}
+.today-view{display:flex;flex-direction:column}
+.today-view>.intro{order:0}
+.today-view>.week{order:1}
+.daily-overview>.progress-panel{order:2}
+.today-view>.back-today{order:3}
+.today-view>.habits-section{order:4}
+.daily-overview>.anyway{order:5}
+.habit-detail small{overflow-wrap:anywhere}
+@media(min-width:600px) and (max-width:899px){
+ .app-shell{max-width:680px;padding-left:32px;padding-right:32px}
+ .bottom-nav{max-width:680px}
+ .intro h1{font-size:38px}
+ .habit-row{min-height:84px}
+ .habit-detail small{font-size:14px}
+ .progress-panel{min-height:130px}
+ .week{gap:12px}
+ .day-number{width:42px;height:42px}
+}
+@media(min-width:900px) and (hover:hover) and (pointer:fine){
+ :root{--sidebar-width:224px}
+ body{background:var(--bg)}
+ .app-shell{max-width:none;min-height:100dvh;margin:0;padding:80px clamp(28px,4vw,64px);padding-right:calc(var(--sidebar-width) + clamp(28px,4vw,64px));box-shadow:none}
+ .app-sidebar{display:flex;flex-direction:column;position:fixed;inset:0 0 0 auto;width:var(--sidebar-width);padding:40px 20px 160px;background:#fff;border-left:1px solid var(--line);z-index:6}
+ .topbar{display:block;height:auto;margin:0;padding:0 8px}
+ .brand{font-size:26px;gap:9px;letter-spacing:-.8px}
+ .brand-dot{width:11px;height:11px}
+ .topbar #settings{position:absolute;bottom:76px;left:20px;right:20px;width:calc(100% - 40px);height:48px;min-height:48px;display:flex;justify-content:flex-start;gap:12px;padding:10px 16px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink)}
+ .topbar #settings:hover{background:var(--sage);border-radius:12px}
+ .topbar #settings .glyph{width:22px;height:22px}
+ .settings-label{display:inline;font-size:16px;font-weight:400}
+ .sidebar-note{display:block;position:absolute;bottom:24px;inset-inline:28px;margin:0;color:var(--muted);font-size:13px;line-height:1.6;text-align:right}
+ .bottom-nav{position:static;transform:none;max-width:none;width:100%;display:flex;flex-direction:column;justify-content:flex-start;gap:8px;align-items:stretch;padding:0;margin-top:40px;border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+ .nav-item{display:flex;flex-direction:row;gap:13px;justify-content:flex-start;flex:none;min-height:52px;padding:12px 16px;font-size:17px;color:var(--ink);border-radius:12px}
+ .nav-item.active{background:var(--sage);color:var(--green)}
+ .nav-item:hover{background:#f3f5f0}
+ .nav-item.active:hover{background:#e2eade}
+ .nav-item .glyph{width:23px;height:23px}
+ #main{max-width:1160px;width:100%;margin:0 auto}
+ .today-view{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,1fr);grid-template-areas:'intro summary' 'week summary' 'habits summary';gap:0 32px;align-items:start}
+ .today-view>.intro{grid-area:intro;margin:0}
+ .date{font-size:15px;line-height:1.5;margin-bottom:18px}
+ .intro h1{font-size:clamp(32px,3vw,45px);letter-spacing:-1.3px;line-height:1.25}
+ .subtitle{font-size:18px;margin-top:12px;line-height:1.75}
+ .today-view>.week{grid-area:week;margin:30px 0 12px;border:1px solid var(--line);padding:19px 8px;border-radius:16px;min-height:103px}
+ .day{font-size:14px;gap:12px}
+ .day-number{width:42px;height:42px;font-size:16px}
+ .today-view>.habits-section{grid-area:habits;min-width:0}
+ .section-heading{margin:25px 0 12px;align-items:center}
+ .section-heading h2{font-size:27px}
+ .add-habit{font-size:15px;min-height:42px;padding:8px 16px}
+ .habit-row{min-height:108px;gap:16px;padding:18px 0}
+ .habit-icon{width:58px;height:58px;border-radius:14px}
+ .habit-icon .glyph{width:31px;height:31px}
+ .habit-detail strong{font-size:22px;line-height:1.4}
+ .habit-detail small{font-size:14px;line-height:1.65;margin-top:6px}
+ .check{width:48px;height:52px;margin-left:0}
+ .check span{width:29px;height:29px}
+ .daily-overview{grid-area:summary;display:flex;flex-direction:column;gap:22px;padding-top:12px;min-width:0}
+ .daily-overview>.progress-panel,.daily-overview>.anyway{order:0}
+ .progress-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;min-height:300px;padding:28px 18px;text-align:center;border-radius:18px}
+ .progress-panel h2{font-size:22px;line-height:1.4;margin-bottom:7px}
+ .progress-panel p{font-size:16px;line-height:1.5}
+ .progress-ring,.progress-ring svg{width:156px;height:156px;margin:0}
+ .progress-ring strong{font-size:28px}
+ .anyway{margin:0;min-height:106px;gap:10px;padding:22px 20px;border-radius:18px}
+ .anyway strong{font-size:20px;line-height:1.5}
+ .anyway small{font-size:14px;line-height:1.65;margin-top:5px}
+ .anyway>.glyph:first-child{width:27px;height:27px}
+ .desktop-week-card{display:block;border:1px solid var(--line);border-radius:18px;padding:24px 20px;background:none;min-height:218px}
+ .desktop-week-card h2{font-size:21px;text-align:center;margin:0;font-weight:700}
+ .desktop-week-card .chart{height:132px;margin:18px 0 0;gap:12px}
+ .desktop-week-card .bar-col{font-size:13px;gap:9px}
+ .desktop-week-card .bar{border-radius:5px 5px 2px 2px}
+ .today-view>.back-today{grid-column:1;grid-row:3;justify-self:center;position:relative;margin:0;transform:translateY(3px);z-index:1}
+ .today-view:has(.back-today)>.habits-section{padding-top:28px}
+ .view-title{font-size:40px;margin:0 0 12px;line-height:1.3}
+ .view-caption{font-size:17px;line-height:1.9;margin:0 0 24px;max-width:700px}
+ .journey-view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 40px;align-items:start}
+ .journey-view>.view-title,.journey-view>.view-caption,.journey-view>.stats{grid-column:1 / -1}
+ .journey-view>.view-title{margin:0}
+ .journey-view>.view-caption{margin:-12px 0 0}
+ .journey-view>.stats{margin:0 0 8px;max-width:800px;width:100%}
+ .stat{padding:24px 12px}
+ .stat strong{font-size:36px}
+ .stat small{font-size:14px}
+ .journey-chart,.journey-history{min-width:0}
+ .journey-chart .week-label{margin-top:0}
+ .journey-chart .chart{height:200px;margin-top:32px}
+ .journey-chart .bar{max-height:150px}
+ .journey-history .section-heading{margin-top:0}
+ .history-row{padding:18px 0}
+ .row-label{font-size:16px}
+ .history-row small{font-size:13px;line-height:1.7;display:block;overflow-wrap:anywhere}
+ .method-view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 44px}
+ .method-view>.view-title,.method-view>.view-caption,.method-view>.method-banner,.method-view>.sources{grid-column:1 / -1}
+ .method-banner{margin:4px 0 16px;padding:28px 30px}
+ .method-banner h2{font-size:28px}
+ .method-banner p{max-width:760px;font-size:16px;line-height:1.9}
+ .method-block{padding:25px 0}
+ .method-block h2{font-size:22px}
+ .method-block p{font-size:16px;line-height:1.95}
+ dialog{margin:auto;width:600px;max-width:calc(100vw - 64px);max-height:86dvh;border-radius:24px;padding:0 30px 30px;box-shadow:0 24px 90px #17281f25}
+ .sheet-top{height:58px}
+ .handle{display:none}
+ .close-sheet{top:11px;left:-12px}
+ #sheet-title{font-size:30px}
+ .sheet-caption{font-size:15px}
+ .settings-section p,.settings-section li{font-size:15px}
+ .sync-panel{padding:22px}
+ .sync-panel .note{font-size:12px}
+ #toast{bottom:32px;left:calc((100% - var(--sidebar-width))/2);font-size:15px;padding:14px 22px}
+}
+@media(min-width:900px) and (max-width:1150px) and (hover:hover) and (pointer:fine){
+ :root{--sidebar-width:190px}
+ .app-shell{padding-top:48px;padding-left:28px;padding-right:calc(var(--sidebar-width) + 28px)}
+ .app-sidebar{padding:32px 14px 150px}
+ .brand{font-size:23px}
+ .nav-item{font-size:15px;padding:12px;gap:10px}
+ .today-view{grid-template-columns:minmax(0,1.35fr) minmax(230px,1fr);column-gap:22px}
+ .intro h1{font-size:32px}
+ .subtitle{font-size:16px}
+ .progress-panel{min-height:270px;padding:24px 12px;gap:18px}
+ .progress-panel h2{font-size:19px}
+ .progress-panel p{font-size:14px}
+ .progress-ring,.progress-ring svg{width:130px;height:130px}
+ .habit-icon{width:46px;height:46px}
+ .habit-icon .glyph{width:26px;height:26px}
+ .habit-row{gap:10px;min-height:100px}
+ .habit-detail strong{font-size:19px}
+ .habit-detail small{font-size:12px}
+ .section-heading h2{font-size:23px}
+ .add-habit{font-size:13px;padding:7px 10px;gap:2px}
+ .anyway{padding:18px 14px}
+ .anyway strong{font-size:18px}
+ .anyway small{font-size:12px}
+ .anyway>.glyph:first-child{display:none}
+ .desktop-week-card{padding:20px 14px}
+ .desktop-week-card h2{font-size:18px}
+ .journey-view{gap:22px 28px}
+}
+@media(hover:hover){button:not(:disabled):hover{filter:brightness(.98)}}

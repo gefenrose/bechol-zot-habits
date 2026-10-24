@@ -9,21 +9,25 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="בכל זאת">
   <title>בכל זאת — צעד קטן בכל יום</title>
-  <link rel="manifest" href="./manifest.webmanifest?v=10" crossorigin="use-credentials">
+  <link rel="manifest" href="./manifest.webmanifest?v=12" crossorigin="use-credentials">
   <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="./icons/apple-touch-icon-v5.png">
   <link rel="preload" as="image" href="./icons/apple-touch-icon-v5.png">
-  <link rel="icon" href="./icons/icon.svg?v=10" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=10">
-  <script src="./google-config.js?v=10" defer></script>
-  <script src="./sync-core.js?v=10" defer></script>
-  <script src="./google-sync.js?v=10" defer></script>
-  <script src="./app.js?v=10" defer></script>
+  <link rel="icon" href="./icons/icon.svg?v=12" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css?v=12">
+  <link rel="stylesheet" href="./responsive.css?v=12">
+  <script src="./google-config.js?v=12" defer></script>
+  <script src="./sync-core.js?v=12" defer></script>
+  <script src="./google-sync.js?v=12" defer></script>
+  <script src="./app.js?v=12" defer></script>
 </head>
 <body>
   <div class="app-shell">
-    <header class="topbar"><a class="brand" href="#today" aria-label="בכל זאת — היום"><span class="brand-dot"></span>בכל זאת</a><button class="icon-button" id="settings" aria-label="הגדרות"></button></header>
+    <aside class="app-sidebar">
+      <header class="topbar"><a class="brand" href="#today" aria-label="בכל זאת — היום"><span class="brand-dot"></span>בכל זאת</a><button class="icon-button" id="settings" aria-label="הגדרות"></button></header>
+      <nav class="bottom-nav" aria-label="ניווט ראשי"></nav>
+      <p class="sidebar-note">צעד קטן בכל יום.</p>
+    </aside>
     <main id="main" tabindex="-1"></main>
-    <nav class="bottom-nav" aria-label="ניווט ראשי"></nav>
   </div>
   <dialog id="sheet" aria-labelledby="sheet-title"><div class="sheet-top"><span class="handle"></span><button class="icon-button close-sheet" aria-label="סגירה"></button></div><div id="sheet-content"></div></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
