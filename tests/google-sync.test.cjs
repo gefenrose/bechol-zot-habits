@@ -14,8 +14,8 @@ function setup(){
   if(init.method==='PATCH'){files.get(id).doc=JSON.parse(init.body);return Response.json({id});}
   return Response.json(files.get(id).doc);
  }
- function device(){let state={version:1,habits:[{id:'read',title:'read',created:'2026-10-24',archived:false}],logs:{}},callback;
-  const store=new Map(),listeners={};const scope={console,crypto,fetch,Response,URLSearchParams,AbortSignal,confirm:()=>true,navigator:{onLine:true},setTimeout:()=>1,clearTimeout:()=>{},setInterval:()=>1,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},addEventListener:(e,f)=>listeners[e]=f,document:{hidden:false,addEventListener:()=>{}},google:{accounts:{oauth2:{hasGrantedAllScopes:()=>true,initTokenClient:cfg=>{callback=cfg.callback;return{requestAccessToken:()=>{}};}}}}};
+ function device(initialMeta=null){let state={version:1,habits:[{id:'read',title:'read',created:'2026-10-24',archived:false}],logs:{}},callback;
+  const store=new Map(initialMeta?[['bechol-zot-google-sync-v1',JSON.stringify(initialMeta)]]:[]),listeners={};const scope={console,crypto,fetch,Response,URLSearchParams,AbortSignal,confirm:()=>true,navigator:{onLine:true},setTimeout:()=>1,clearTimeout:()=>{},setInterval:()=>1,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},addEventListener:(e,f)=>listeners[e]=f,document:{hidden:false,addEventListener:()=>{}},google:{accounts:{oauth2:{hasGrantedAllScopes:()=>true,initTokenClient:cfg=>{callback=cfg.callback;return{requestAccessToken:()=>{}};}}}}};
   vm.createContext(scope);for(const file of ['sync-core.js','google-sync.js'])vm.runInContext(fs.readFileSync('dist/'+file,'utf8'),scope);
   const validate=s=>clone(s);const api=scope.createBecholGoogleSync({clientId:'test.apps.googleusercontent.com',getState:()=>state,validate,isSeed:()=>true,onRemote:s=>state=clone(s)});
   const d={api,get:()=>clone(state),set:s=>{state=clone(s);api.capture(state);},login:()=>callback({access_token:'test-only-token',expires_in:3600}),status:()=>api.status(),scope};contexts.push(d);return d;
@@ -36,4 +36,10 @@ test('offline edits remain local and merge on the next successful connection',as
 test('tokens are kept in memory and are not written to local storage',async()=>{
  const f=setup(),phone=f.device();await phone.login();phone.api.disconnect();assert.equal(phone.status().phase,'disconnected');
  assert.equal(phone.scope.localStorage.getItem('bechol-zot-google-sync-v1').includes('test-only-token'),false);
+});
+
+test('corrupt sync metadata never clears the device habit data',()=>{
+ const f=setup();const seed={version:1,habits:[{id:'read',title:'read',created:'2026-10-24',archived:false}],logs:{}};
+ const phone=f.device({device:'a',lastState:JSON.stringify(seed),doc:{schema:2,habits:{},logs:{}}});
+ assert.equal(phone.get().habits.length,1);
 });

@@ -10,10 +10,10 @@ root.createBecholGoogleSync=function(options){
  function read(){try{return JSON.parse(localStorage.getItem(META)||'null');}catch{return null;}}
  function write(){localStorage.setItem(META,JSON.stringify(meta));}
  function emit(phase,message){status={...status,phase,message,email:meta?.email||'',lastSync:meta?.lastSync||null};options.onStatus?.(status);}
- const old=read();const device=old?.device||crypto.randomUUID();
- try{meta={device,owner:old?.owner||'',email:old?.email||'',fileId:old?.fileId||'',lastSync:old?.lastSync||null,lastState:old?.lastState||'',doc:old?.doc?core.check(old.doc):core.empty()};options.validate(core.stateOf(meta.doc));}catch{meta={device,owner:'',email:'',fileId:'',lastSync:null,doc:core.empty()};}
+ const old=read();const device=old?.device||crypto.randomUUID();let recovered=false;
+ try{meta={device,owner:old?.owner||'',email:old?.email||'',fileId:old?.fileId||'',lastSync:old?.lastSync||null,lastState:old?.lastState||'',doc:old?.doc?core.check(old.doc):core.empty()};options.validate(core.stateOf(meta.doc));}catch{recovered=true;meta={device,owner:'',email:'',fileId:'',lastSync:null,doc:core.empty()};}
  // Legacy data migrates locally; untouched starter habits never override real edits.
- if(old?.lastState===JSON.stringify(normalized()))options.onRemote(options.validate(core.stateOf(meta.doc)));else meta.doc=core.capture(meta.doc,normalized(),device,options.isSeed);meta.lastState=JSON.stringify(normalized());write();
+ if(!recovered&&old?.lastState===JSON.stringify(normalized()))options.onRemote(options.validate(core.stateOf(meta.doc)));else meta.doc=core.capture(meta.doc,normalized(),device,options.isSeed);meta.lastState=JSON.stringify(normalized());write();
  function capture(state){const stored=read();if(stored?.owner===meta.owner&&stored?.doc)meta.doc=core.merge(meta.doc,stored.doc);meta.doc=core.capture(meta.doc,options.validate(state),device);revision++;pending=true;meta.lastState=JSON.stringify(options.validate(state));write();if(token)schedule();}
  function schedule(){clearTimeout(timer);if(!stopped)timer=setTimeout(()=>sync().catch(()=>{}),1200);}
  function validToken(){return token&&Date.now()<expires-15000;}
