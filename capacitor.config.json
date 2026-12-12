@@ -1,0 +1,8 @@
+{
+  "appId": "app.becholzot.habits",
+  "appName": "בכל זאת",
+  "webDir": "dist",
+  "backgroundColor": "#fafaf7",
+  "ios": { "contentInset": "never" },
+  "android": { "allowMixedContent": false }
+}

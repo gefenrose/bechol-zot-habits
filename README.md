@@ -45,3 +45,15 @@ Google Identity Services מנפיק הרשאת גישה לזמן קצר מהדפ
 המזהה הציבורי ב־dist/google-config.js רשום עבור https://bechol-zot-habits.wittyseed20.chatgpt.site בפרויקט Google Cloud ‏gefens-serenity. שם מסך ההרשאות של הפרויקט הוא Serenity. בשינוי כתובת האירוח יש לעדכן את ה־Authorized JavaScript origins בגוגל. Google Drive API פעיל בפרויקט. מזהה OAuth נפרד נוצר עבור אתר זה; חיבור Mellow הקיים לא שונה.
 
 בדיקות: `node --test tests/*.test.cjs` בודק מיזוג שני מכשירים באמצעות Drive מדומה, הוספת סימונים ללא חיבור, ביטול סימון, מחיקה, הגנה על הרגלים מול ברירות מחדל חדשות, מסמכים פגומים ואי שמירת מפתחות גישה. אלה אינן תחליף לאישור ההרשאה ובדיקת סנכרון בחשבון גוגל אמיתי ובאייפון.
+
+## אפליקציה לאייפון ולאנדרואיד
+
+אותו קוד מ־dist נארז כאפליקציה של ממש בעזרת Capacitor. התיקיות ios ו־android הן פרויקטים של Xcode ו־Android Studio. מזהה האפליקציה: `app.becholzot.habits`.
+
+- התקנה חד־פעמית: `npm install`
+- אחרי כל שינוי ב־dist: `npx cap sync` (מעתיק את הקבצים לשתי האפליקציות)
+- אייפון: `npm run ios` פותח את Xcode. בוחרים Team בלשונית Signing & Capabilities ומריצים על המכשיר או מעלים ל־App Store (Product ← Archive).
+- אנדרואיד: `npm run android` פותח את Android Studio. להפצה: Build ← Generate Signed App Bundle ומעלים ל־Google Play Console.
+- אייקונים ומסך פתיחה נוצרים מהתמונות שבתיקיית assets עם `npx capacitor-assets generate`.
+
+סנכרון Google אינו פועל בתוך האפליקציות: גוגל חוסמת התחברות מתוך WebView. השמירה המקומית, הייצוא והשחזור פועלים כרגיל.
