@@ -56,7 +56,17 @@ Google Identity Services מנפיק הרשאת גישה לזמן קצר מהדפ
 - אנדרואיד: `npm run android` פותח את Android Studio. להפצה: Build ← Generate Signed App Bundle ומעלים ל־Google Play Console.
 - אייקונים ומסך פתיחה נוצרים מהתמונות שבתיקיית assets עם `npx capacitor-assets generate`.
 
-סנכרון Google אינו פועל בתוך האפליקציות: גוגל חוסמת התחברות מתוך WebView. השמירה המקומית, הייצוא והשחזור פועלים כרגיל.
+### סנכרון Google באפליקציות
+
+גוגל חוסמת התחברות מתוך WebView, ולכן האפליקציות מתחברות דרך ההתחברות של הטלפון עצמו (`@capgo/capacitor-social-login`), ומשתמשות באותה תיקיית אפליקציה פרטית ב־Google Drive כמו האתר. כך ההרגלים מסתנכרנים בין האתר, האייפון והאנדרואיד.
+
+הגדרה חד־פעמית ב־Google Cloud Console, באותו פרויקט של מזהה הלקוח של האתר:
+
+1. **אנדרואיד**: OAuth client מסוג Android, עם החבילה `app.becholzot.habits` וטביעת SHA-1 של המפתח שחותם על האפליקציה (`cd android && ./gradlew signingReport`). לגרסה שתעלה ל־Google Play צריך להוסיף גם את ה־SHA-1 של Play App Signing. בקוד אין צורך בשינוי: אנדרואיד משתמשת במזהה הלקוח של האתר.
+2. **אייפון**: OAuth client מסוג iOS עם Bundle ID `app.becholzot.habits`. את המזהה שמתקבל שמים ב־`BECHOL_GOOGLE_IOS_CLIENT_ID` בקובץ `dist/google-config.js`, ואת ה־"iOS URL scheme" שמוצג שם (`com.googleusercontent.apps.…`) מוסיפים כ־URL Type ב־`ios/App/App/Info.plist`.
+3. אם מסך ההסכמה של OAuth נמצא במצב Testing, צריך להוסיף את חשבונות הגוגל שבודקים איתם כ־Test users.
+
+באייפון גוגל מחדשת את החיבור לבד. באנדרואיד, אחרי כשעה, הסנכרון יבקש לחיצה אחת על "חיבור עם Google", כמו באתר.
 
 ### ווידג׳ט למסך הבית
 

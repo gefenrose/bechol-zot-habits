@@ -47,6 +47,16 @@ async function pullWidgetMarks(){const w=widgetPlugin();if(!w)return;try{const r
   if(m.done){if(!state.logs[m.date]?.[m.id]){state.logs[m.date]??={};state.logs[m.date][m.id]='full';changed=true;}}
   else if(state.logs[m.date]?.[m.id]){delete state.logs[m.date][m.id];if(!Object.keys(state.logs[m.date]).length)delete state.logs[m.date];changed=true;}}
  if(changed){persist();render();}else syncWidget();}catch(e){console.warn('widget',e);}}
+// Google sign-in inside the apps: Google blocks its web sign-in in app web views, so the apps use the phone's own sign-in.
+const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.appdata';
+function nativeGoogleAuth(){if(!nativeApp())return null;const SL=window.Capacitor.Plugins?.SocialLogin;if(!SL)return null;
+ const ios=window.Capacitor.getPlatform?.()==='ios',iosId=window.BECHOL_GOOGLE_IOS_CLIENT_ID||'',webId=window.BECHOL_GOOGLE_CLIENT_ID||'';
+ let ready=null;const init=()=>ready??=SL.initialize({google:ios?{iOSClientId:iosId,mode:'online'}:{webClientId:webId,mode:'online'}}).catch(e=>{ready=null;throw e;});
+ const toResponse=t=>t?{access_token:t,expires_in:3300}:null;
+ return{configured:()=>ios?!!iosId:!!webId,
+  async login(){await init();const r=await SL.login({provider:'google',options:{scopes:[DRIVE_SCOPE]}});const t=r?.result?.accessToken?.token;if(!t)throw Error('consent');return toResponse(t);},
+  async renew(){if(!ios)return null;await init();try{if(!(await SL.isLoggedIn({provider:'google'}))?.isLoggedIn)return null;const r=await SL.getAuthorizationCode({provider:'google'});return toResponse(r?.accessToken);}catch{return null;}},
+  async logout(){try{await init();await SL.logout({provider:'google'});}catch{}}};}
 async function askReminderPermission(){const ln=reminderPlugin();if(!ln)return;try{let p=await ln.checkPermissions();if(p.display!=='granted')p=await ln.requestPermissions();if(p.display!=='granted')notify('כדי לקבל תזכורות צריך לאשר התראות בהגדרות הטלפון');}catch{}scheduleReminders();}
 function validate(s){
  if(!s||s.version!==1||!Array.isArray(s.habits)||s.habits.length>100||!s.logs||typeof s.logs!=='object'||Array.isArray(s.logs))throw Error('Invalid backup');
@@ -158,7 +168,7 @@ window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{state=vali
 route();
 scheduleReminders();
 pullWidgetMarks();
-try{driveSync=window.createBecholGoogleSync({clientId:window.BECHOL_GOOGLE_CLIENT_ID||'',getState:()=>state,validate,isSeed:h=>{const original=seed().habits.find(x=>x.id===h.id);return !!original&&!h.archived&&['title','cue','tiny','summary','identity','reward','color','icon','remind'].every(k=>h[k]===original[k]);},onRemote:next=>{state=validate(next);persist(true);render();},onStatus:()=>{const panel=document.querySelector('#google-sync-panel');if(panel&&driveSync)panel.innerHTML=driveSync.panelHTML(esc);}});}catch{notify('הסנכרון לא נטען. הנתונים המקומיים שלך נשמרו.');}
+try{driveSync=window.createBecholGoogleSync({clientId:window.BECHOL_GOOGLE_CLIENT_ID||'',nativeAuth:nativeGoogleAuth(),getState:()=>state,validate,isSeed:h=>{const original=seed().habits.find(x=>x.id===h.id);return !!original&&!h.archived&&['title','cue','tiny','summary','identity','reward','color','icon','remind'].every(k=>h[k]===original[k]);},onRemote:next=>{state=validate(next);persist(true);render();},onStatus:()=>{const panel=document.querySelector('#google-sync-panel');if(panel&&driveSync)panel.innerHTML=driveSync.panelHTML(esc);}});}catch{notify('הסנכרון לא נטען. הנתונים המקומיים שלך נשמרו.');}
 if('serviceWorker'in navigator){const hadController=!!navigator.serviceWorker.controller;let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController&&!reloaded){reloaded=true;location.reload();}});const register=async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await reg.update();await navigator.serviceWorker.ready;offlineReady=true;}catch(e){offlineReady=false;}};if(document.readyState==='complete')register();else window.addEventListener('load',register,{once:true});}
 
 }
