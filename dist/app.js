@@ -35,6 +35,18 @@ async function applyReminders(){const ln=reminderPlugin();if(!ln)return;try{
   out.push({id:n++,title:h.title,body:lines[(d+i)%lines.length],schedule:{at,allowWhileIdle:true},isExactNotification:false,extra:{habit:h.id}});});}
  if(out.length)await ln.schedule({notifications:out});
 }catch(e){console.warn('reminders',e);}}
+// Home-screen widget (apps only): today's habits go to the widget; habits marked there are queued and applied here.
+const WIDGET_HEX={sage:'#e1e9e1',lilac:'#eae4f5',peach:'#fbe7d7',sky:'#deecf5',rose:'#f6e2e7',butter:'#f4edcf',mint:'#dceee5',coral:'#f9ddd4',gold:'#f6e7bf',lime:'#e6efd0',teal:'#d4ebe9',ocean:'#d7e5f5',plum:'#ecdef1',sand:'#efe7d8',stone:'#e8e8e3'};
+const widgetDot=c=>{const hex=WIDGET_HEX[c]||WIDGET_HEX.sage;return '#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*.62).toString(16).padStart(2,'0')).join('');};
+let widgetBridge,widgetTimer=null;
+function widgetPlugin(){if(!nativeApp())return null;if(widgetBridge===undefined){try{widgetBridge=window.Capacitor.registerPlugin?.('WidgetBridge')||window.Capacitor.Plugins?.WidgetBridge||null;}catch{widgetBridge=null;}}return widgetBridge;}
+function syncWidget(){if(!widgetPlugin())return;clearTimeout(widgetTimer);widgetTimer=setTimeout(pushWidget,250);}
+async function pushWidget(){const w=widgetPlugin();if(!w)return;try{const habits=activeFor(today).map(h=>({id:h.id,title:h.title,color:widgetDot(h.color),done:done(h.id,today)}));await w.update({data:JSON.stringify({date:today,habits})});}catch(e){console.warn('widget',e);}}
+async function pullWidgetMarks(){const w=widgetPlugin();if(!w)return;try{const r=await w.takePending();let marks=[];try{marks=JSON.parse(r?.marks||'[]');}catch{}let changed=false;
+ for(const m of Array.isArray(marks)?marks:[]){if(!m||typeof m.id!=='string'||typeof m.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(m.date)||m.date>today||!byId(m.id))continue;
+  if(m.done){if(!state.logs[m.date]?.[m.id]){state.logs[m.date]??={};state.logs[m.date][m.id]='full';changed=true;}}
+  else if(state.logs[m.date]?.[m.id]){delete state.logs[m.date][m.id];if(!Object.keys(state.logs[m.date]).length)delete state.logs[m.date];changed=true;}}
+ if(changed){persist();render();}else syncWidget();}catch(e){console.warn('widget',e);}}
 async function askReminderPermission(){const ln=reminderPlugin();if(!ln)return;try{let p=await ln.checkPermissions();if(p.display!=='granted')p=await ln.requestPermissions();if(p.display!=='granted')notify('כדי לקבל תזכורות צריך לאשר התראות בהגדרות הטלפון');}catch{}scheduleReminders();}
 function validate(s){
  if(!s||s.version!==1||!Array.isArray(s.habits)||s.habits.length>100||!s.logs||typeof s.logs!=='object'||Array.isArray(s.logs))throw Error('Invalid backup');
@@ -45,7 +57,7 @@ function validate(s){
  const logs={};if(Object.keys(s.logs).length>15000)throw Error('Too many records');for(const [d,log]of Object.entries(s.logs)){if(!validDate(d)||!log||typeof log!=='object'||Array.isArray(log))throw Error('Invalid record');logs[d]={};for(const [id,v]of Object.entries(log)){if(ids.has(id)&&['tiny','full'].includes(v))logs[d][id]=v;}}
  return{version:1,habits,logs};
 }
-function persist(remote=false){try{localStorage.setItem(KEY,JSON.stringify(state));storageOk=true;}catch{storageOk=false;notify('השמירה במכשיר לא זמינה. כדאי לייצא גיבוי.');return false;}scheduleReminders();if(!remote&&driveSync){try{driveSync.capture(state);}catch{notify('הנתונים נשמרו במכשיר, אבל לא הוכנו לסנכרון. כדאי לייצא גיבוי.');}}return true;}
+function persist(remote=false){try{localStorage.setItem(KEY,JSON.stringify(state));storageOk=true;}catch{storageOk=false;notify('השמירה במכשיר לא זמינה. כדאי לייצא גיבוי.');return false;}scheduleReminders();syncWidget();if(!remote&&driveSync){try{driveSync.capture(state);}catch{notify('הנתונים נשמרו במכשיר, אבל לא הוכנו לסנכרון. כדאי לייצא גיבוי.');}}return true;}
 function notify(msg){const t=document.querySelector('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastId);toastId=setTimeout(()=>t.classList.remove('show'),3500);}
 function activeFor(key){return state.habits.filter(h=>h.created<=key&&(key===today?!h.archived:(!h.archived||h.archivedAt&&key<h.archivedAt)));}
 function count(key){return Object.keys(state.logs[key]||{}).length;}
@@ -140,11 +152,12 @@ document.addEventListener('change',e=>{if(e.target.id==='import-file')importData
 sheet.addEventListener('close',stopTimer);sheet.addEventListener('click',e=>{if(e.target===sheet){const r=sheet.getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right)closeSheet();}});
 function route(){const key=location.hash.slice(1);page=['today','journey','method'].includes(key)?key:'today';historyCount=3;closeSheet();render();window.scrollTo(0,0);}
 window.addEventListener('hashchange',route);
-function rollDate(){const key=dateKey();if(key!==today){today=key;selected=key;closeSheet();render();}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){rollDate();scheduleReminders();}});setInterval(rollDate,30000);
+function rollDate(){const key=dateKey();if(key!==today){today=key;selected=key;closeSheet();render();syncWidget();}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){rollDate();scheduleReminders();pullWidgetMarks();}});setInterval(rollDate,30000);
 window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{state=validate(JSON.parse(e.newValue));render();}catch{notify('לא ניתן לקרוא את העדכון מחלון אחר');}}});
 route();
 scheduleReminders();
+pullWidgetMarks();
 try{driveSync=window.createBecholGoogleSync({clientId:window.BECHOL_GOOGLE_CLIENT_ID||'',getState:()=>state,validate,isSeed:h=>{const original=seed().habits.find(x=>x.id===h.id);return !!original&&!h.archived&&['title','cue','tiny','summary','identity','reward','color','icon','remind'].every(k=>h[k]===original[k]);},onRemote:next=>{state=validate(next);persist(true);render();},onStatus:()=>{const panel=document.querySelector('#google-sync-panel');if(panel&&driveSync)panel.innerHTML=driveSync.panelHTML(esc);}});}catch{notify('הסנכרון לא נטען. הנתונים המקומיים שלך נשמרו.');}
 if('serviceWorker'in navigator){const hadController=!!navigator.serviceWorker.controller;let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController&&!reloaded){reloaded=true;location.reload();}});const register=async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await reg.update();await navigator.serviceWorker.ready;offlineReady=true;}catch(e){offlineReady=false;}};if(document.readyState==='complete')register();else window.addEventListener('load',register,{once:true});}
 

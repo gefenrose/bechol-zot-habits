@@ -4,4 +4,8 @@
     <string name="title_activity_main">בכל זאת</string>
     <string name="package_name">app.becholzot.habits</string>
     <string name="custom_url_scheme">app.becholzot.habits</string>
+    <string name="widget_label">בכל זאת</string>
+    <string name="widget_title">הצעדים של היום</string>
+    <string name="widget_empty">אפשר להוסיף הרגל באפליקציה.</string>
+    <string name="widget_description">סימון ההרגלים של היום ישר ממסך הבית.</string>
 </resources>

@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='bechol-zot-shell-v23';
+const CACHE='bechol-zot-shell-v24';
 const BASE=new URL('./',self.location.href);
 const SHELL=['./','./index.html','./style.css?v=23','./responsive.css?v=23','./app.js?v=23','./google-config.js?v=23','./sync-core.js?v=23','./google-sync.js?v=23','./manifest.webmanifest?v=23','./fonts/heebo-regular.ttf','./fonts/heebo-bold.ttf','./icons/icon-192-v5.png','./icons/icon-512-v5.png','./icons/icon-maskable-v5.png','./icons/apple-touch-icon-v5.png','./icons/icon.svg?v=23','./apple-touch-icon.png','./apple-touch-icon-precomposed.png'];
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const cache=await caches.open(CACHE);await Promise.all(SHELL.map(async path=>{const url=new URL(path,BASE);const response=await fetch(url,{cache:'reload',credentials:'same-origin'});if(!response.ok||response.redirected)throw Error('Shell unavailable');if((path==='./'||path==='./index.html')&&!response.headers.get('content-type')?.includes('text/html'))throw Error('Invalid shell');await cache.put(url,response);}));await self.skipWaiting();})());});
