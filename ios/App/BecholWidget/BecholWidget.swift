@@ -143,7 +143,7 @@ struct HabitsWidgetView: View {
         let doneCount = habits.filter(\.done).count
         VStack(alignment: .leading, spacing: family == .systemSmall ? 5 : 7) {
             HStack {
-                Text(family == .systemSmall ? "היום" : "הצעדים של היום")
+                Text(family == .systemSmall ? "היום" : "ההרגלים של היום")
                     .font(.headline)
                     .foregroundStyle(brandGreen)
                 Spacer(minLength: 4)
@@ -193,7 +193,7 @@ struct BecholHabitsWidget: Widget {
         StaticConfiguration(kind: "BecholHabits", provider: HabitsProvider()) { entry in
             HabitsWidgetView(entry: entry)
         }
-        .configurationDisplayName("הצעדים של היום")
+        .configurationDisplayName("ההרגלים של היום")
         .description("סימון ההרגלים של היום ישר ממסך הבית.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
