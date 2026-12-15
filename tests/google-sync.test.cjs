@@ -49,3 +49,21 @@ test('the manual sync button is enabled when the successful result is published'
  assert.ok(phone.published().includes('>סנכרון עכשיו</button>'));
  assert.ok(!phone.published().includes('data-action="sync-now" disabled'));
 });
+
+test('journal entries, collections and calendar lines travel between devices, and deletions stay deleted',async()=>{
+ const f=setup(),phone=f.device(),computer=f.device();await phone.login();await computer.login();
+ const entry=(id,text,seq)=>({id,type:'task',text,status:'open',sig:'',log:'daily',date:'2026-12-15',created:'2026-12-15',seq});
+ let s=phone.get();s.journal={version:1,entries:[entry('p1','מהטלפון',1)],collections:[{id:'c1',title:'ספרים',created:'2026-12-15',seq:1}],calendar:{'2026-12-03':'ארוחה'}};phone.set(s);
+ s=computer.get();s.journal={version:1,entries:[entry('m1','מהמחשב',2)],collections:[],calendar:{}};computer.set(s);
+ await phone.api.sync();await computer.api.sync();await phone.api.sync();
+ for(const d of [phone,computer]){const j=d.get().journal;assert.deepEqual(j.entries.map(e=>e.id).sort(),['m1','p1']);assert.equal(j.collections[0].title,'ספרים');assert.equal(j.calendar['2026-12-03'],'ארוחה');}
+ s=computer.get();s.journal.entries=s.journal.entries.filter(e=>e.id!=='p1');s.journal.calendar={};computer.set(s);await computer.api.sync();await phone.api.sync();
+ assert.deepEqual(phone.get().journal.entries.map(e=>e.id),['m1']);assert.deepEqual(phone.get().journal.calendar,{});
+});
+test('a device on the older version, without a journal, does not erase the journal',async()=>{
+ const f=setup(),phone=f.device(),old=f.device();await phone.login();await old.login();
+ let s=phone.get();s.journal={version:1,entries:[{id:'p1',type:'note',text:'הערה',status:'open',sig:'',log:'daily',date:'2026-12-15',created:'2026-12-15',seq:1}],collections:[],calendar:{}};phone.set(s);await phone.api.sync();
+ // The older app knows only habits and logs.
+ s=old.get();delete s.journal;s.logs={'2026-12-15':{read:'full'}};old.set(s);await old.api.sync();await phone.api.sync();
+ assert.deepEqual(phone.get().journal.entries.map(e=>e.id),['p1']);assert.equal(phone.get().logs['2026-12-15'].read,'full');
+});
