@@ -48,6 +48,7 @@
  .day{font-size:16px;gap:12px}
  .day-number{width:42px;height:42px;font-size:17px}
  .today-view>.habits-section{grid-area:habits;min-width:0}
+ .today-view>.method-link{grid-column:1;justify-self:start}
  .section-heading{margin:25px 0 12px;align-items:center}
  .section-heading h2{font-size:27px}
  .add-habit{font-size:16px;min-height:42px;padding:8px 16px}
@@ -78,24 +79,18 @@
  .today-view:has(.back-today)>.habits-section{padding-top:28px}
  .view-title{font-size:40px;margin:0 0 12px;line-height:1.3}
  .view-caption{font-size:17px;line-height:1.9;margin:0 0 24px;max-width:700px}
- .journey-view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 40px;align-items:start}
- .journey-view>.view-title,.journey-view>.view-caption,.journey-view>.stats{grid-column:1 / -1}
- .journey-view>.view-title{margin:0}
- .journey-view>.view-caption{margin:-12px 0 0}
- .journey-view>.stats{margin:0 0 8px;max-width:800px;width:100%}
- .stat{padding:24px 12px}
- .stat strong{font-size:36px}
- .stat small{font-size:16px}
- .journey-chart,.journey-history{min-width:0}
- .journey-chart .week-label{margin-top:0}
- .journey-chart .chart{height:200px;margin-top:32px}
- .journey-chart .bar{max-height:150px}
- .journey-history .section-heading{margin-top:0}
- .history-row{padding:18px 0}
- .row-label{font-size:17px}
- .history-row small{font-size:15px;line-height:1.7;display:block;overflow-wrap:anywhere}
+ .journey-view{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:24px 32px;align-items:start}
+ .journey-view>.journey-head,.journey-view>.stats,.journey-view>.empty{grid-column:1 / -1}
+ .journey-view>.month-card{grid-column:1;position:sticky;top:32px}
+ .journey-view>.habit-maps{grid-column:2;margin-top:0}
+ .journey-head .view-caption{margin-bottom:0}
+ .journey-view>.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:0}
+ .stat{padding:22px 18px}
+ .stat strong{font-size:34px}
+ .stat span{font-size:15px}
+ .journey-view .habit-maps-list{grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:18px}
  .method-view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 44px}
- .method-view>.view-title,.method-view>.view-caption,.method-view>.method-banner,.method-view>.sources{grid-column:1 / -1}
+ .method-view>.back-link,.method-view>.view-title,.method-view>.view-caption,.method-view>.method-banner,.method-view>.sources{grid-column:1 / -1}
  .method-banner{margin:4px 0 16px;padding:28px 30px}
  .method-banner h2{font-size:28px}
  .method-banner p{max-width:760px;font-size:17px;line-height:1.9}
@@ -139,6 +134,5 @@
  .anyway>.glyph:first-child{display:none}
  .desktop-week-card{padding:20px 14px}
  .desktop-week-card h2{font-size:18px}
- .journey-view{gap:22px 28px}
 }
 @media(hover:hover){button:not(:disabled):hover{filter:brightness(.98)}}

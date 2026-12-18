@@ -28,9 +28,9 @@ h1,h2,h3{font-weight:600}
 .intro h1{font-weight:600;letter-spacing:-.6px;line-height:1.3}
 .date{color:var(--clay);font-weight:500;letter-spacing:.2px}
 .subtitle,.view-caption{color:var(--muted)}
-.view-title,#sheet-title,.section-heading h2,.bj-coll-title{font-weight:600;letter-spacing:-.4px}
+.view-title,#sheet-title,.section-heading h2{font-weight:600;letter-spacing:-.4px}
 .section-heading h2{font-size:21px}
-.progress-panel h2,.method-block h2,.week-label h2,.bj-nav h2,.bj-h3{font-weight:600;letter-spacing:-.2px}
+.progress-panel h2,.method-block h2,.week-label h2{font-weight:600;letter-spacing:-.2px}
 strong,b{font-weight:600}
 
 /* Top bar */
@@ -46,7 +46,7 @@ strong,b{font-weight:600}
 .day.has-log:not(.active) .day-number:after{background:var(--green)}
 
 /* Cards */
-.progress-panel,.habit-list,.stats,.desktop-week-card,.sync-panel,.detail-info,.bj-future-month{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.progress-panel,.habit-list,.stats,.desktop-week-card,.sync-panel,.detail-info,.progress-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
 .progress-panel{padding:22px}
 .progress-panel p{color:var(--muted)}
 .progress-ring circle{stroke:var(--sage-2)}
@@ -133,7 +133,7 @@ dialog{background:var(--surface);box-shadow:0 -10px 40px rgba(74,58,40,.1)}
 dialog::backdrop{background:rgba(52,44,36,.32);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .sheet-top{background:var(--surface)}
 .handle{background:var(--line-strong)}
-form label,.picker legend,.bj-choice legend,.bj-select-label{font-weight:600}
+form label,.picker legend{font-weight:600}
 input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-sm);transition:border-color .2s,background .2s,box-shadow .2s}
 input:focus,select:focus,textarea:focus{outline:0;background:var(--surface);border-color:#a9c1b3;box-shadow:0 0 0 4px rgba(76,111,96,.12)}
 .swatch:has(input:checked){outline-color:var(--green)}
@@ -150,22 +150,6 @@ input:focus,select:focus,textarea:focus{outline:0;background:var(--surface);bord
 .nudge{background:var(--clay-tint);border-radius:var(--radius)}
 .nudge p+p{color:#6e5a4e}
 #toast{background:#34433c;border-radius:var(--radius-sm);box-shadow:0 8px 28px rgba(52,44,36,.2)}
-
-/* Journal */
-.bj-tabs{background:var(--surface-2);border-radius:16px}
-.bj-tabs button{color:var(--muted);font-weight:500}
-.bj-tabs button.active{background:var(--surface);color:var(--green-deep);font-weight:600;box-shadow:0 1px 3px rgba(74,58,40,.08)}
-.bj-sig{color:var(--clay)}
-.bj-entry,.bj-cal-row,.bj-index button,.bj-review-item,.bj-key li{border-bottom-color:var(--line)}
-form.bj-add label.bj-type,.bj-choice label>span{background:var(--surface);border-color:var(--line)}
-form.bj-add label.bj-type:has(input:checked),.bj-choice label:has(input:checked)>span{background:var(--sage);border-color:#c4d4c9;color:var(--green-deep)}
-.bj-add-button{background:var(--green);border-radius:var(--radius-sm);box-shadow:0 4px 14px rgba(76,111,96,.22)}
-.bj-banner{background:var(--clay-tint);border:1px solid #efdccf;border-radius:var(--radius)}
-.bj-cal-row.today{background:var(--sage)}
-.bj-cal-row.shabbat label small{color:var(--clay)}
-.bj-review-actions button{background:var(--sage);color:var(--green-deep)}
-.bj-key-button{background:var(--surface);border:1px solid var(--line);color:var(--green-deep)}
-.status-done .bj-text,.status-migrated .bj-text,.status-scheduled .bj-text,.status-done .bj-symbol,.status-migrated .bj-symbol,.status-scheduled .bj-symbol{color:var(--faint)}
 
 /* Desktop */
 @media(min-width:900px) and (hover:hover) and (pointer:fine){
@@ -188,7 +172,6 @@ form.bj-add label.bj-type:has(input:checked),.bj-choice label:has(input:checked)
  .anyway{border-radius:var(--radius)}
  .anyway>.glyph:first-child{width:44px!important;height:44px!important}
  .desktop-week-card{border-radius:var(--radius)}
- .journey-chart,.journey-history{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px 26px}
  dialog{box-shadow:0 30px 90px rgba(52,44,36,.18)}
 }
 @media(min-width:900px) and (max-width:1150px) and (hover:hover) and (pointer:fine){
